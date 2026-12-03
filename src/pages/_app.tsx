@@ -13,6 +13,7 @@ import { Layout } from '@src/components/templates/layout/layout';
 import { useContentfulContext, ContentfulContentProvider } from '@src/contentful-context';
 import { ExperimentProvider } from '@src/lib/experiment';
 import { queryConfig } from '@src/lib/gql-client';
+import { StatsigClientProvider } from '@src/lib/statsig';
 import colorfulTheme from '@src/theme';
 import contentfulConfig from 'contentful.config';
 import nextI18nConfig from 'next-i18next.config';
@@ -90,12 +91,14 @@ const CustomApp = ({
             <StyledEngineProvider injectFirst>
               <ThemeProvider theme={colorfulTheme}>
                 <Hydrate state={dehydratedState}>
-                  <ExperimentProvider initialVariants={experimentVariants}>
-                    <Layout preview={previewActive}>
-                      <Component {...pageProps} err={err} />
-                      <Settings />
-                    </Layout>
-                  </ExperimentProvider>
+                  <StatsigClientProvider>
+                    <ExperimentProvider initialVariants={experimentVariants}>
+                      <Layout preview={previewActive}>
+                        <Component {...pageProps} err={err} />
+                        <Settings />
+                      </Layout>
+                    </ExperimentProvider>
+                  </StatsigClientProvider>
                 </Hydrate>
               </ThemeProvider>
             </StyledEngineProvider>
