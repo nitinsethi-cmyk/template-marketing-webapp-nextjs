@@ -7,9 +7,15 @@ import { useCtfPageQuery } from '@src/components/features/ctf-components/ctf-pag
 import CtfPageGgl from '@src/components/features/ctf-components/ctf-page/ctf-page-gql';
 import { getServerSideTranslations } from '@src/lib/get-serverside-translations';
 import { prefetchPromiseArr } from '@src/lib/prefetch-promise-array';
+import { HomepageColorScheme } from '@src/lib/statsig';
 
 const LangPage: NextPage = () => {
-  return <CtfPageGgl slug="/" />;
+  return (
+    <>
+      <HomepageColorScheme />
+      <CtfPageGgl slug="/" />
+    </>
+  );
 };
 
 export const getServerSideProps = async ({ locale, query, req, res }: NextPageContext) => {

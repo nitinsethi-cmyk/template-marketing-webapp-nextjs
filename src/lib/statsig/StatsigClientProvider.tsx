@@ -11,15 +11,16 @@ declare global {
 }
 
 /**
- * Reuse the Amplitude Browser SDK device id (set up in `_document.tsx`) so a
- * visitor has one identity across Amplitude and Statsig. When it is not
- * available, Statsig falls back to its own generated stableID.
+ * Map the Amplitude Browser SDK device id (set up in `_document.tsx`) to a
+ * Statsig custom ID so a visitor has one identity across Amplitude and Statsig.
+ * When it is not available, Statsig falls back to its own generated stableID.
  */
-function getUserId(): string | undefined {
+function getUser(): { customIDs?: Record<string, string> } {
   try {
-    return window.amplitude?.getDeviceId?.() || undefined;
+    const deviceId = window.amplitude?.getDeviceId?.();
+    return deviceId ? { customIDs: { 'Amplitude-Device-ID': deviceId } } : {};
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -31,7 +32,7 @@ function BrowserStatsigProvider({
   children: ReactNode;
 }) {
   // Created once so the user / plugins stay stable across re-renders.
-  const [user] = useState(() => ({ userID: getUserId() }));
+  const [user] = useState(getUser);
   const [options] = useState(() => ({ plugins: [new StatsigAutoCapturePlugin()] }));
 
   const { client } = useClientAsyncInit(clientKey, user, options);
