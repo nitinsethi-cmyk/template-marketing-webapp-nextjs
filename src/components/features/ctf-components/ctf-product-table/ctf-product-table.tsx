@@ -1,8 +1,10 @@
 import { useContentfulInspectorMode } from '@contentful/live-preview/react';
 import { Theme, Typography, Container } from '@mui/material';
 import { makeStyles } from '@mui/styles';
+import { useParameterStore } from '@statsig/react-bindings';
 import throttle from 'lodash/throttle';
 import Image, { ImageLoader } from 'next/image';
+import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import queryString from 'query-string';
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
@@ -13,6 +15,7 @@ import { CtfRichtext } from '@src/components/features/ctf-components/ctf-richtex
 import { FormatCurrency } from '@src/components/features/format-currency';
 import { SectionHeadlines } from '@src/components/features/section-headlines';
 import LayoutContext, { defaultLayout } from '@src/layout-context';
+import { toCssColor } from '@src/lib/statsig/css-color';
 
 const contentfulLoader: ImageLoader = ({ src, width, quality }) => {
   const params: Record<string, string | number> = {};
@@ -150,6 +153,15 @@ export const CtfProductTable = (props: ProductTableFieldsFragment) => {
   const classes = useStyles();
   const inspectorMode = useContentfulInspectorMode();
 
+  // Statsig parameter `pricing-text-color` in the `pricing-parameters` store sets the text color
+  // on the pricing page (/pricing) only. When missing or invalid, the theme colors are used.
+  const router = useRouter();
+  const isPricingPage = router.query.slug === 'pricing';
+  const pricingParameters = useParameterStore('pricing-parameters');
+  const pricingTextColor = isPricingPage
+    ? toCssColor(pricingParameters.get('pricing-text-color'))
+    : undefined;
+
   // Rendering product features
   const featureNames: string[] | null = useMemo(() => {
     if (!productsCollection || productsCollection?.items.length === 0) {
@@ -277,7 +289,11 @@ export const CtfProductTable = (props: ProductTableFieldsFragment) => {
 
   return (
     <div ref={gridElement}>
-      <Container maxWidth={false} className={classes.section}>
+      <Container
+        maxWidth={false}
+        className={classes.section}
+        sx={pricingTextColor ? { '& *': { color: `${pricingTextColor} !important` } } : undefined}
+      >
         <div className={classes.innerContainer}>
           <SectionHeadlines
             headline={headline}

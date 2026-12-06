@@ -1,20 +1,9 @@
 import { GlobalStyles } from '@mui/material';
 import { useDynamicConfig } from '@statsig/react-bindings';
 
+import { toCssColor } from './css-color';
+
 const DYNAMIC_CONFIG_NAME = 'homepage-color-scheme';
-
-/** Only accept values the browser recognises as a CSS color (also guards against CSS injection). */
-function toCssColor(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !value.trim()) {
-    return undefined;
-  }
-  const color = value.trim();
-
-  if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function') {
-    return CSS.supports('color', color) ? color : undefined;
-  }
-  return undefined;
-}
 
 /**
  * Reads the Statsig dynamic config `homepage-color-scheme` and applies:
