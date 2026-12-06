@@ -1,7 +1,9 @@
 import { useContentfulInspectorMode } from '@contentful/live-preview/react';
+import { useGateValue } from '@statsig/react-bindings';
 import { Container, Theme, Typography } from '@mui/material';
 import { makeStyles } from '@mui/styles';
 import clsx from 'clsx';
+import { useRouter } from 'next/router';
 import { useMemo } from 'react';
 
 import { HeroBannerFieldsFragment } from './__generated/ctf-hero-banner.generated';
@@ -104,6 +106,13 @@ const useStyles = makeStyles((theme: Theme) => ({
   ctaContainer: {
     marginTop: theme.spacing(6),
   },
+  homepageHeroImage: {
+    display: 'block',
+    height: 'auto',
+    marginTop: theme.spacing(6),
+    maxWidth: '100%',
+    width: '60rem',
+  },
 }));
 
 export const CtfHeroBanner = (props: HeroBannerFieldsFragment) => {
@@ -143,6 +152,12 @@ export const CtfHeroBanner = (props: HeroBannerFieldsFragment) => {
   const hpWelcomeKey = hpWelcome.value || hpWelcome.key;
   const displayHeadline =
     hpWelcomeKey === 'treatment' && isControlHeadline ? HP_WELCOME_TREATMENT_HEADLINE : headline;
+
+  // Homepage only: show the transaction image when the `homepage-hero-cta` gate is on.
+  const router = useRouter();
+  const isHomepage = router.pathname === '/';
+  const isHomepageHeroCtaOn = useGateValue('homepage-hero-cta');
+  const showHomepageHeroImage = isHomepage && isHomepageHeroCtaOn;
 
   return (
     <Container
@@ -204,6 +219,13 @@ export const CtfHeroBanner = (props: HeroBannerFieldsFragment) => {
               {ctaText}
             </PageLink>
           </div>
+        )}
+        {showHomepageHeroImage && (
+          <img
+            src="/images/homepage-hero-cta.jpg"
+            alt="Customer paying with a credit card at a checkout terminal"
+            className={classes.homepageHeroImage}
+          />
         )}
       </div>
     </Container>
