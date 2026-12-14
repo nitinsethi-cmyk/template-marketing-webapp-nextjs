@@ -96,6 +96,8 @@ export type VariantContainerFieldsFragment = { __typename: 'VariantContainer', e
       | { __typename: 'VariantContainer', sys: { __typename?: 'Sys', id: string } }
      | null> } | null };
 
+export type StatsigVariantContainerFieldsFragment = { __typename: 'StatsigVariantContainer', experimentId?: string | null, entryName?: string | null, sys: { __typename?: 'Sys', id: string }, controlVariation?: { __typename: string, sys: { __typename?: 'Sys', id: string } } | null, treatmentVariationsCollection?: { __typename?: 'StatsigVariantContainerTreatmentVariationsCollection', items: Array<{ __typename: string, sys: { __typename?: 'Sys', id: string } } | null> } | null };
+
 export type CtfPageFieldsFragment = { __typename: 'Page', pageName?: string | null, slug?: string | null, internalName?: string | null, sys: { __typename?: 'Sys', id: string }, seo?: { __typename?: 'Seo', title?: string | null, description?: string | null, noIndex?: boolean | null, noFollow?: boolean | null, image?: (
       { __typename?: 'Asset' }
       & AssetFieldsFragment
@@ -146,6 +148,9 @@ export type CtfPageFieldsFragment = { __typename: 'Page', pageName?: string | nu
   ) | null, pageExperiment?: (
     { __typename?: 'VariantContainer' }
     & VariantContainerFieldsFragment
+  ) | null, statsigSlot1?: (
+    { __typename?: 'StatsigVariantContainer' }
+    & StatsigVariantContainerFieldsFragment
   ) | null, extraSectionCollection?: { __typename?: 'PageExtraSectionCollection', items: Array<
       | (
         { __typename: 'ComponentCta', sys: { __typename?: 'Sys', id: string } }
@@ -249,6 +254,34 @@ export const VariantContainerFieldsFragmentDoc = `
   }
 }
     `;
+export const StatsigVariantContainerFieldsFragmentDoc = `
+    fragment StatsigVariantContainerFields on StatsigVariantContainer {
+  __typename
+  sys {
+    id
+  }
+  experimentId
+  entryName
+  controlVariation {
+    __typename
+    ... on Entry {
+      sys {
+        id
+      }
+    }
+  }
+  treatmentVariationsCollection(limit: 10) {
+    items {
+      __typename
+      ... on Entry {
+        sys {
+          id
+        }
+      }
+    }
+  }
+}
+    `;
 export const PageExtraSectionItemFieldsFragmentDoc = `
     fragment PageExtraSectionItemFields on PageExtraSectionItem {
   __typename
@@ -301,6 +334,9 @@ export const CtfPageFieldsFragmentDoc = `
   pageExperiment {
     ...VariantContainerFields
   }
+  statsigSlot1 {
+    ...StatsigVariantContainerFields
+  }
   extraSectionCollection(limit: 20) {
     items {
       ... on Entry {
@@ -332,6 +368,7 @@ ${AssetFieldsFragmentDoc}
 ${PageTopSectionFieldsFragmentDoc}
 ${PageContentFieldsFragmentDoc}
 ${VariantContainerFieldsFragmentDoc}
+${StatsigVariantContainerFieldsFragmentDoc}
 ${PageExtraSectionItemFieldsFragmentDoc}`;
 
 export const useCtfPageQuery = <

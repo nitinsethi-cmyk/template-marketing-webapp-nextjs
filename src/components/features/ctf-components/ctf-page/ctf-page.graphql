@@ -65,6 +65,34 @@ fragment VariantContainerFields on VariantContainer {
   }
 }
 
+# Statsig Contentful Variant Container
+fragment StatsigVariantContainerFields on StatsigVariantContainer {
+  __typename
+  sys {
+    id
+  }
+  experimentId
+  entryName
+  controlVariation {
+    __typename
+    ... on Entry {
+      sys {
+        id
+      }
+    }
+  }
+  treatmentVariationsCollection(limit: 10) {
+    items {
+      __typename
+      ... on Entry {
+        sys {
+          id
+        }
+      }
+    }
+  }
+}
+
 fragment CtfPageFields on Page {
   __typename
   sys {
@@ -113,6 +141,10 @@ fragment CtfPageFields on Page {
   # Full-page experiment slot (contentful-page-test on /classic-card)
   pageExperiment {
     ...VariantContainerFields
+  }
+  # Statsig experiment slot (e.g. About-us_AI on /about-us)
+  statsigSlot1 {
+    ...StatsigVariantContainerFields
   }
   extraSectionCollection(limit: 20) {
     items {

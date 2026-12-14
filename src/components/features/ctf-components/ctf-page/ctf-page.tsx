@@ -1,3 +1,4 @@
+import { useExperiment as useStatsigExperiment } from '@statsig/react-bindings';
 import React, { useMemo } from 'react';
 
 import { CtfPageFieldsFragment } from '@src/components/features/ctf-components/ctf-page/__generated/ctf-page.generated';
@@ -73,8 +74,8 @@ const CtfPage = (props: CtfPageFieldsFragment) => {
     ? filterSections(pageExpMatch.extraSectionCollection?.items)
     : defaultExtraSection;
   const basePageContent = isPageVariation(pageExpMatch)
-    ? pageExpMatch.pageContent ?? null
-    : pageExpMatch ?? props.pageContent ?? null;
+    ? (pageExpMatch.pageContent ?? null)
+    : (pageExpMatch ?? props.pageContent ?? null);
 
   // Experiment 1: finance-hp (blackCardCtaText) → replaces pageContent
   const primaryContainer = props.blackCardCtaText;
@@ -82,15 +83,34 @@ const CtfPage = (props: CtfPageFieldsFragment) => {
   const primaryVariant = useVariant(primaryExperimentId || 'off', 'control', {
     track: Boolean(primaryExperimentId),
   });
-  const content = useMemo(
-    () =>
-      resolveContentfulVariation(
-        primaryContainer ?? null,
-        primaryVariant,
-        basePageContent,
-      ),
+  const amplitudeContent = useMemo(
+    () => resolveContentfulVariation(primaryContainer ?? null, primaryVariant, basePageContent),
     [primaryVariant, primaryContainer, basePageContent],
   );
+
+  // Statsig experiment (statsigSlot1, e.g. About-us_AI on /about-us) → swaps pageContent
+  // Control1 → controlVariation, Test1 → first item in treatmentVariationsCollection
+  const statsigSlot1 = props.statsigSlot1;
+  const statsigExperimentId = statsigSlot1?.experimentId || 'About-us_AI';
+  const statsigExperiment = useStatsigExperiment(statsigExperimentId, {
+    disableExposureLog: !statsigSlot1,
+  });
+
+  const content = useMemo(() => {
+    if (!statsigSlot1) {
+      return amplitudeContent;
+    }
+
+    if (statsigExperiment.groupName === 'Test1') {
+      return (
+        statsigSlot1.treatmentVariationsCollection?.items?.[0] ??
+        statsigSlot1.controlVariation ??
+        amplitudeContent
+      );
+    }
+
+    return statsigSlot1.controlVariation ?? amplitudeContent;
+  }, [statsigSlot1, statsigExperiment.groupName, amplitudeContent]);
 
   // Experiment 2: finance-existing-customer (testSlot2) → replaces existing ComponentCta
   const slot2Container = props.testSlot2;
@@ -100,19 +120,16 @@ const CtfPage = (props: CtfPageFieldsFragment) => {
   });
 
   const defaultCta =
-    (baseTopSection?.find(item => item?.__typename === 'ComponentCta') as SectionEntry | undefined) ??
+    (baseTopSection?.find(item => item?.__typename === 'ComponentCta') as
+      | SectionEntry
+      | undefined) ??
     (baseExtraSection?.find(item => item?.__typename === 'ComponentCta') as
       | SectionEntry
       | undefined) ??
     null;
 
   const resolvedCta = useMemo(
-    () =>
-      resolveContentfulVariation(
-        slot2Container ?? null,
-        slot2Variant,
-        defaultCta,
-      ),
+    () => resolveContentfulVariation(slot2Container ?? null, slot2Variant, defaultCta),
     [defaultCta, slot2Container, slot2Variant],
   );
 

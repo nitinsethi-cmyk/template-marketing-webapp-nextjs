@@ -72,11 +72,16 @@ export const getServerSideProps = async ({
         ...(item.extraSectionCollection?.items ?? []),
       ];
     });
+    const statsigSlot1Entries = [
+      page?.statsigSlot1?.controlVariation,
+      ...(page?.statsigSlot1?.treatmentVariationsCollection?.items ?? []),
+    ].filter(Boolean);
     const contentfulExperimentEntries = [
       ...(page?.blackCardCtaText?.variantsCollection?.items ?? []),
       ...(page?.testSlot2?.variantsCollection?.items ?? []),
       ...pageExperimentItems,
       ...nestedPageExperimentEntries,
+      ...statsigSlot1Entries,
     ];
 
     const [, experimentVariants] = await Promise.all([
@@ -99,6 +104,7 @@ export const getServerSideProps = async ({
       ...pageExperimentItems
         .map(item => (item && item.__typename === 'Page' ? item.pageContent : null))
         .filter(Boolean),
+      ...statsigSlot1Entries,
     ];
 
     for (const body of pageBodies) {
